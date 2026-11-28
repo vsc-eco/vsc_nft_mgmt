@@ -278,7 +278,7 @@ func IsOwner(payload *string) *string {
 	}
 
 	curOwner, _ := splitOwnerCollection(ownerCol)
-	caller := sdk.GetEnvKey("msg.sender")
+	caller := activeEnvAccount("msg.sender")
 
 	if caller != nil && *caller == curOwner {
 		t := "true"

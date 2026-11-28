@@ -25,7 +25,7 @@ func AddMarketContract(addr *string) *string {
 	if indexByte(*addr, '|') != -1 {
 		sdk.Abort("invalid market address: contains delimiter")
 	}
-	sender := sdk.GetEnvKey("msg.sender")
+	sender := activeEnvAccount("msg.sender")
 	if sender == nil || *sender != contractOwner {
 		sdk.Abort("only contract owner can set market")
 	}
@@ -56,7 +56,7 @@ func RemoveMarketContract(addr *string) *string {
 	if addr == nil || *addr == "" {
 		sdk.Abort("market address required")
 	}
-	sender := sdk.GetEnvKey("msg.sender")
+	sender := activeEnvAccount("msg.sender")
 	if sender == nil || *sender != contractOwner {
 		sdk.Abort("only contract owner can remove market")
 	}

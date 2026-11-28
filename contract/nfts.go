@@ -56,7 +56,7 @@ func Mint(payload *string) *string {
 
 	// Create NFT
 	nftID := getNFTCount()
-	creatorPtr := sdk.GetEnvKey("msg.sender")
+	creatorPtr := activeEnvAccount("msg.sender")
 	creator := *creatorPtr
 
 	saveNFTCore(nftID, name, desc, meta)
@@ -139,7 +139,7 @@ func Transfer(payload *string) *string {
 	targetOwner, _ := splitOwnerCollection(target)
 	collectionOnly := currentOwner == targetOwner
 
-	caller := sdk.GetEnvKey("msg.caller")
+	caller := activeEnvAccount("msg.caller")
 	marketContracts := GetMarketContractsCSV(nil)
 
 	// Authorization logic
@@ -253,7 +253,7 @@ func Burn(nftId *string) *string {
 	owner, collection := splitOwnerCollection(ownerCol)
 
 	// Authorization: only the actual edition owner can burn
-	caller := sdk.GetEnvKey("msg.caller")
+	caller := activeEnvAccount("msg.caller")
 	if !isAuthorized(caller, &owner, nil) {
 		sdk.Abort("only owner can burn")
 	}

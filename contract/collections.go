@@ -35,7 +35,7 @@ func CreateCollection(payload *string) *string {
 		sdk.Abort("metadata too large")
 	}
 
-	creator := *sdk.GetEnvKey("msg.sender")
+	creator := *activeEnvAccount("msg.sender")
 	colNumber := getNextCollectionId(creator) // get collection count as next id
 
 	id := colNumber
