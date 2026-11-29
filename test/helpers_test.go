@@ -53,7 +53,10 @@ func CallContract(
 ) (stateEngine.TxResult, uint, map[string][]string) {
 	fmt.Println(action)
 	fmt.Println(string(payload))
-	result, gasUsed, logs := ct.Call(stateEngine.TxVscCallContract{
+	// Adapted 2026-11-28 to the current test_utils API (ct.Call returns one
+	// ContractTestCallResult); the suite did not compile against go-vsc-node
+	// main any more.
+	cr := ct.Call(stateEngine.TxVscCallContract{
 		Caller: authUser,
 
 		Self: stateEngine.TxSelf{
@@ -72,6 +75,9 @@ func CallContract(
 		Intents:    intents,
 	})
 
+	result := stateEngine.TxResult{Success: cr.Success, Ret: cr.Ret, RcUsed: cr.RcUsed}
+	gasUsed := cr.GasUsed
+	logs := map[string][]string{}
 	PrintLogs(logs)
 	PrintErrorIfFailed(result)
 	fmt.Printf("return msg: %s\n", result.Ret)

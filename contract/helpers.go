@@ -2,6 +2,7 @@ package main
 
 import (
 	"strconv"
+	"strings"
 	"vsc_nft_mgmt/sdk"
 )
 
@@ -382,4 +383,26 @@ func removeFromCSV(csv string, target string) string {
 		sdk.Abort("market not found")
 	}
 	return string(b)
+}
+
+// activeEnvAccount reads msg.caller or msg.sender and requires that account to
+// have signed with ACTIVE authority (NEW-GW-3 contract sibling, audit 2026-11
+// fix 11.3b): a POSTING-only call passes the node's caller check, so without
+// this a dApp holding a user's posting key could act as that user here. A
+// contract account ("contract:...") is governed by the contract that called.
+func activeEnvAccount(key string) *string {
+	acct := sdk.GetEnvKey(key)
+	if acct == nil {
+		return nil
+	}
+	if strings.HasPrefix(*acct, "contract:") {
+		return acct
+	}
+	for _, a := range sdk.GetEnv().Sender.RequiredAuths {
+		if string(a) == *acct {
+			return acct
+		}
+	}
+	sdk.Abort("active authority required (posting authority cannot act for this account)")
+	return nil
 }
